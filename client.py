@@ -64,7 +64,10 @@ def write():
                 client.close()
                 break
 
-            client.send(f"{username}: {message}".encode())
+            if message.startswith("/"):
+                client.send(message.encode())
+            else:
+                client.send(f"{username}: {message}".encode())
 
         except:
             break
