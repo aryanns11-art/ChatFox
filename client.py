@@ -1,10 +1,39 @@
 import socket
 import threading
+from auth import register, login
 
 HOST = "127.0.0.1"
 PORT = 5555
 
-username = input("Enter username: ")
+while True:
+
+    print("\n=====ChatFox=====")
+    print("1. Register")
+    print("2. Login")
+    print("3. Exit")
+
+    choice = input("Choose: ")
+
+    if choice == "1":
+
+        username = input("Username: ")
+        password = input("Password: ")
+
+        register(username, password)
+
+    elif choice == "2":
+
+        username = input("Username: ")
+        password = input("Password: ")
+
+        if login(username, password):
+            break
+
+    elif choice == "3":
+        exit()
+
+    else:
+        print("Invalid choice.")
 
 client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client.connect((HOST, PORT))
