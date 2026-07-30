@@ -1,6 +1,14 @@
+import sys
+import os
 import customtkinter as ctk
+from tkinter import messagebox
+
 from login import LoginFrame
 from register import RegisterFrame
+from server.auth import register, login
+
+sys.path.append(os.path.abspath(".."))
+
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -11,24 +19,107 @@ app.title("ConnectX")
 app.geometry("500x600")
 app.resizable(False, False)
 
-login = LoginFrame(app)
-register = RegisterFrame(app)
+login_frame = LoginFrame(app)
+register_frame = RegisterFrame(app)
 
-login.pack(expand=True)
+login_frame.pack(expand=True)
 
-
+#--------------------------------------------------------------------
 
 def show_register():
-    login.pack_forget()
-    register.pack(expand=True)
+    login_frame.pack_forget()
+    register_frame.pack(expand=True)
 
 
 def show_login():
-    register.pack_forget()
-    login.pack(expand=True)
+    register_frame.pack_forget()
+    login_frame.pack(expand=True)
 
+#--------------------------------------------------------------------
 
-login.register_button.configure(command=show_register)
-register.login_button.configure(command=show_login)
+def register_user():
+
+    username = register_frame.username_entry.get().strip()
+    password = register_frame.password_entry.get()
+    confirm = register_frame.confirm_entry.get()
+
+    if not username or not password or not confirm:
+        messagebox.showwarning(
+            "Missing Fields",
+            "Please fill all fields.")
+        return
+
+    if password != confirm:
+        messagebox.showerror(
+            "Password Error",
+            "Passwords do not match.")
+        return
+
+    success = register(username, password)
+
+    if success:
+
+        messagebox.showinfo(
+            "Success",
+            "Account created successfully.")
+
+        register_frame.username_entry.delete(0, "end")
+        register_frame.password_entry.delete(0, "end")
+        register_frame.confirm_entry.delete(0, "end")
+
+        show_login()
+
+    else:
+
+        messagebox.showerror(
+            "Registration Failed",
+            "Username already exists.")
+
+#--------------------------------------------------------------------
+
+def login_user():
+
+    username = login_frame.username_entry.get().strip()
+    password = login_frame.password_entry.get()
+
+    if not username or not password:
+
+        messagebox.showwarning(
+            "Missing Fields",
+            "Please enter username and password.")
+        return
+
+    if login(username, password):
+        messagebox.showinfo(
+            "Login Successful",
+            f"Welcome {username}!")
+
+    else:
+        messagebox.showerror(
+            "Login Failed",
+            "Invalid username or password.")
+
+    login_frame.username_entry.delete(0, "end")
+    login_frame.password_entry.delete(0, "end")
+
+#--------------------------------------------------------------------
+
+def handle_enter(event=None):
+
+    if login_frame.winfo_ismapped():
+        login_user()
+
+    elif register_frame.winfo_ismapped():
+        register_user()
+
+#--------------------------------------------------------------------
+
+login_frame.register_button.configure(command=show_register)
+register_frame.login_button.configure(command=show_login)
+
+login_frame.login_button.configure(command=login_user)
+register_frame.register_button.configure(command=register_user)
+
+app.bind("<Return>", handle_enter)
 
 app.mainloop()
