@@ -1,10 +1,17 @@
 import customtkinter as ctk
+import socket
+import threading
 
 
 class ChatFrame(ctk.CTkFrame):
 
     def __init__(self,master):
         super().__init__(master)
+
+        self.client = None
+        self.username = None
+
+#-------------------------------------------------------------------------------------------------
 
         self.grid_columnconfigure(0,weight=10)
         self.grid_columnconfigure(1,weight=25)
@@ -106,20 +113,62 @@ class ChatFrame(ctk.CTkFrame):
 
 #---------------------------------------------------------------------------------------------------------
 
-    def send_message(self):
+    def connect_to_server(self, username): # Connects GUI to the socket server
+        self.username = username
+
+        HOST = "127.0.0.1"
+        PORT = 5555
+
+        self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.client.connect((HOST, PORT))
+        
+        message = self.client.recv(1024).decode()
+
+        if message == "USERNAME":
+            self.client.send(username.encode())
+
+        threading.Thread(target=self.receive_messages,daemon=True).start()
+
+#-------------------------------------------------------------------------------------
+
+    def send_message(self):  # Sends user's message to server
         message = self.message_entry.get().strip()
-    
+
         if not message:
             return
-    
+        
+        if self.client:
+            try:
+                self.client.send(message.encode())
+            except:
+                self.display_message("Unable to send message.")
+
+        self.message_entry.delete(0, "end")
+
+#-------------------------------------------------------------------------------------
+
+    def receive_messages(self):   # Continuously waits for messages coming from the server.
+
+        while True:
+            try:
+                message = self.client.recv(1024).decode()
+                if not message:
+                    break
+                
+                self.after(0,self.display_message,message)   #after() tells Tkinter:"Run this function on the GUI's event loop."
+            except:
+                break
+
+#---------------------------------------------------------------------------------------------
+
+    def display_message(self, message):  # Displays received message in chat box
+
         self.messages.configure(state="normal")
-        self.messages.insert("end", f"You: {message}\n\n")
+        self.messages.insert("end",message + "\n\n")
         self.messages.configure(state="disabled")
         self.messages.see("end")
-    
-        self.message_entry.delete(0, "end")
-    
-                
+
+#---------------------------------------------------------------------------------------------------
 
 if __name__ == "__main__":
 
@@ -133,5 +182,7 @@ if __name__ == "__main__":
 
     chat = ChatFrame(app)
     chat.pack(fill="both", expand=True)
+
+    app.after(100, lambda: chat.connect_to_server("om"))
 
     app.mainloop()
