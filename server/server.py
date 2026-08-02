@@ -82,9 +82,9 @@ def handle_client(client):
             if message.startswith("/"):
                 handle_command(sender, message)
             else:
-                broadcast(message)
+                broadcast(f"{sender}: {message}")
 
-            print(message)
+            print(f"{sender}: {message}")
 
         except:
             break

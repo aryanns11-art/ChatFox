@@ -3,12 +3,12 @@ import os
 import customtkinter as ctk
 from tkinter import messagebox
 
+sys.path.append(os.path.abspath(".."))
+
 from login import LoginFrame
 from register import RegisterFrame
 from server.auth import register, login
-
-sys.path.append(os.path.abspath(".."))
-
+from chat import ChatFrame
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -17,10 +17,11 @@ app = ctk.CTk()
 
 app.title("ConnectX")
 app.geometry("500x600")
-app.resizable(False, False)
+#app.resizable(False, False)
 
 login_frame = LoginFrame(app)
 register_frame = RegisterFrame(app)
+chat_frame = ChatFrame(app)
 
 login_frame.pack(expand=True)
 
@@ -93,6 +94,15 @@ def login_user():
         messagebox.showinfo(
             "Login Successful",
             f"Welcome {username}!")
+
+        login_frame.pack_forget()
+
+        chat_frame.username = username
+        chat_frame.username_label.configure(text=username)
+
+        chat_frame.pack(fill='both',expand=True)
+
+        chat_frame.connect_to_server(username)
 
     else:
         messagebox.showerror(

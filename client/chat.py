@@ -27,8 +27,8 @@ class ChatFrame(ctk.CTkFrame):
         self.avatar = ctk.CTkLabel(self.sidebar,text="👤",font=("Arial", 40))
         self.avatar.pack(pady=(30, 10))
 
-        self.username = ctk.CTkLabel(self.sidebar,text='Guest',font=("Arial", 16, "bold"))
-        self.username.pack(pady=(0, 30))
+        self.username_label = ctk.CTkLabel(self.sidebar,text='Guest',font=("Arial", 16, "bold"))
+        self.username_label.pack(pady=(0, 30))
 
         self.home_btn = ctk.CTkButton(self.sidebar,text='Home')
         self.home_btn.pack(padx=10,pady=10)
@@ -182,7 +182,5 @@ if __name__ == "__main__":
 
     chat = ChatFrame(app)
     chat.pack(fill="both", expand=True)
-
-    app.after(100, lambda: chat.connect_to_server("om"))
 
     app.mainloop()
