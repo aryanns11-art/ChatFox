@@ -12,30 +12,98 @@ class ChatFrame(ctk.CTkFrame):
 
         self.grid_rowconfigure(0,weight=1)
 
-        #--------------Sidebar--------------------
+        #--------------------------------Sidebar------------------------------------
 
         self.sidebar = ctk.CTkFrame(self,corner_radius=0)
         self.sidebar.grid(row=0,column=0,sticky='nsew')
 
-        self.sidebar_label = ctk.CTkLabel(self.sidebar,text='SideBar')
-        self.sidebar_label.pack(pady=10)
+        self.avatar = ctk.CTkLabel(self.sidebar,text="👤",font=("Arial", 40))
+        self.avatar.pack(pady=(30, 10))
 
-        #--------------ChatList--------------------
+        self.username = ctk.CTkLabel(self.sidebar,text='Guest',font=("Arial", 16, "bold"))
+        self.username.pack(pady=(0, 30))
+
+        self.home_btn = ctk.CTkButton(self.sidebar,text='Home')
+        self.home_btn.pack(padx=10,pady=10)
+
+        self.chat_btn = ctk.CTkButton(self.sidebar,text='Chats')
+        self.chat_btn.pack(padx=10,pady=10)
+
+        self.group_btn = ctk.CTkButton(self.sidebar,text='Groups')
+        self.group_btn.pack(padx=10,pady=10)
+
+        self.settings_btn = ctk.CTkButton(self.sidebar,text='Settings')
+        self.settings_btn.pack(padx=10,pady=10)
+
+        self.logout_btn = ctk.CTkButton(self.sidebar,text='Logout')
+        self.logout_btn.pack(padx=10,pady=(200,20))
+
+
+        #-------------------------------ChatList-------------------------------
                 
         self.chat_list = ctk.CTkFrame(self,corner_radius=0)
         self.chat_list.grid(row=0,column=1,sticky='nsew')
 
-        self.chat_list_label = ctk.CTkLabel(self.chat_list, text="Chat List")
-        self.chat_list_label.pack(pady=10)
+        self.chat_list_label = ctk.CTkLabel(self.chat_list, text="Chats",font=("Arial", 24, "bold"))
+        self.chat_list_label.pack(anchor='w',padx = 20 , pady=(25,15))
 
-        #--------------Chatarea--------------------
+        self.search_entry = ctk.CTkEntry(self.chat_list,placeholder_text="Search Chats...")
+        self.search_entry.pack(padx=20,pady=(0,20),fill='x')
+
+        self.chat1 = ctk.CTkButton(self.chat_list,text="👤  Joe",anchor="w",height=55)
+        self.chat1.pack(fill="x",padx=10,pady=5)
+
+        self.chat2 = ctk.CTkButton(self.chat_list,text="👤  Rahul",anchor="w",height=55)
+        self.chat2.pack(fill="x",padx=10,pady=5)
+
+        self.chat3 = ctk.CTkButton(self.chat_list,text="👤  Alice",anchor="w",height=55)
+        self.chat3.pack(fill="x",padx=10,pady=5)
+
+        self.chat4 = ctk.CTkButton(self.chat_list,text="👤  David",anchor="w",height=55)
+        self.chat4.pack(fill="x",padx=10,pady=5)
+
+        #-------------------------Chatarea-------------------------
         
         self.chat_area = ctk.CTkFrame(self,corner_radius=0)
         self.chat_area.grid(row=0,column=2,sticky='nsew')
 
-        self.chat_area_label = ctk.CTkLabel(self.chat_area,text='ChatArea')
-        self.chat_area_label.pack(pady=10)
+        self.chat_area.grid_rowconfigure(1, weight=1)
+        self.chat_area.grid_columnconfigure(0, weight=1)
         
+        self.chat_header = ctk.CTkFrame(self.chat_area, height=70, corner_radius=0)
+        self.chat_header.grid(row=0, column=0, sticky="ew")
+        self.chat_header.grid_propagate(False)
+        
+        self.chat_user = ctk.CTkLabel(self.chat_header, text="👤 Joe", font=("Arial", 20, "bold"))
+        self.chat_user.pack(side="left", padx=20)
+        
+        self.chat_status = ctk.CTkLabel(self.chat_header, text="● Online", font=("Arial", 13))
+        self.chat_status.pack(side="right", padx=20)
+        
+        self.messages = ctk.CTkTextbox(self.chat_area, state="disabled")
+        self.messages.grid(row=1, column=0, sticky="nsew", padx=10, pady=10)
+        
+        self.messages.configure(state="normal")
+        
+        self.messages.insert("end", "Joe: Hey! 👋\n\n")
+        self.messages.insert("end", "You: Hello!\n\n")
+        self.messages.insert("end", "Joe: How are you?\n\n")
+        
+        self.messages.configure(state="disabled")
+        
+        self.message_frame = ctk.CTkFrame(self.chat_area, height=70, corner_radius=0)
+        self.message_frame.grid(row=2, column=0, sticky="ew", padx=10, pady=(0, 10))
+        
+        self.message_frame.grid_columnconfigure(0, weight=1)
+        
+        self.message_entry = ctk.CTkEntry(self.message_frame, placeholder_text="Type a message...")
+        self.message_entry.grid(row=0, column=0, sticky="ew", padx=(10, 5), pady=15)
+        
+        self.send_button = ctk.CTkButton(self.message_frame, text="Send", width=90)
+        self.send_button.grid(row=0, column=1, padx=(5, 10), pady=15)
+
+#---------------------------------------------------------------------------------------------------------
+                
 
 if __name__ == "__main__":
 
