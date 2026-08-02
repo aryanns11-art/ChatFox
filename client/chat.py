@@ -99,10 +99,26 @@ class ChatFrame(ctk.CTkFrame):
         self.message_entry = ctk.CTkEntry(self.message_frame, placeholder_text="Type a message...")
         self.message_entry.grid(row=0, column=0, sticky="ew", padx=(10, 5), pady=15)
         
-        self.send_button = ctk.CTkButton(self.message_frame, text="Send", width=90)
+        self.send_button = ctk.CTkButton(self.message_frame, text="Send", width=90, command=self.send_message)
         self.send_button.grid(row=0, column=1, padx=(5, 10), pady=15)
 
+        self.message_entry.bind("<Return>", lambda event: self.send_message())
+
 #---------------------------------------------------------------------------------------------------------
+
+    def send_message(self):
+        message = self.message_entry.get().strip()
+    
+        if not message:
+            return
+    
+        self.messages.configure(state="normal")
+        self.messages.insert("end", f"You: {message}\n\n")
+        self.messages.configure(state="disabled")
+        self.messages.see("end")
+    
+        self.message_entry.delete(0, "end")
+    
                 
 
 if __name__ == "__main__":
