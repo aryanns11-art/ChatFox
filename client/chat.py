@@ -57,17 +57,8 @@ class ChatFrame(ctk.CTkFrame):
         self.search_entry = ctk.CTkEntry(self.chat_list,placeholder_text="Search Chats...")
         self.search_entry.pack(padx=20,pady=(0,20),fill='x')
 
-        self.chat1 = ctk.CTkButton(self.chat_list,text="👤  Joe",anchor="w",height=55)
-        self.chat1.pack(fill="x",padx=10,pady=5)
-
-        self.chat2 = ctk.CTkButton(self.chat_list,text="👤  Rahul",anchor="w",height=55)
-        self.chat2.pack(fill="x",padx=10,pady=5)
-
-        self.chat3 = ctk.CTkButton(self.chat_list,text="👤  Alice",anchor="w",height=55)
-        self.chat3.pack(fill="x",padx=10,pady=5)
-
-        self.chat4 = ctk.CTkButton(self.chat_list,text="👤  David",anchor="w",height=55)
-        self.chat4.pack(fill="x",padx=10,pady=5)
+        self.users_frame = ctk.CTkScrollableFrame(self.chat_list)
+        self.users_frame.pack(fill="both", expand=True, padx=10, pady=5)
 
         #-------------------------Chatarea-------------------------
         
@@ -113,6 +104,18 @@ class ChatFrame(ctk.CTkFrame):
 
 #---------------------------------------------------------------------------------------------------------
 
+    def update_user_list(self, users):
+    
+        for widget in self.users_frame.winfo_children():
+            widget.destroy()
+    
+        for username in users:
+        
+            user_button = ctk.CTkButton(self.users_frame,text=f"●  {username}",anchor="w",height=50)
+            user_button.pack(fill="x", pady=5)
+
+#---------------------------------------------------------------------------------------------------------
+
     def connect_to_server(self, username): # Connects GUI to the socket server
         self.username = username
 
@@ -121,26 +124,31 @@ class ChatFrame(ctk.CTkFrame):
 
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.client.connect((HOST, PORT))
-        
-        message = self.client.recv(1024).decode()
+
+        message = self.client.recv(1024).decode().strip()
 
         if message == "USERNAME":
-            self.client.send(username.encode())
+            self.client.sendall(f"{username}\n".encode())
 
-        threading.Thread(target=self.receive_messages,daemon=True).start()
+        threading.Thread(target=self.receive_messages, daemon=True).start()
 
 #-------------------------------------------------------------------------------------
 
     def send_message(self):  # Sends user's message to server
+
         message = self.message_entry.get().strip()
 
         if not message:
             return
-        
+
         if self.client:
+
             try:
-                self.client.send(message.encode())
-            except:
+                self.client.sendall(message.encode())
+
+            except Exception as error:
+
+                print(f"Send error: {error}")
                 self.display_message("Unable to send message.")
 
         self.message_entry.delete(0, "end")
@@ -149,14 +157,39 @@ class ChatFrame(ctk.CTkFrame):
 
     def receive_messages(self):   # Continuously waits for messages coming from the server.
 
+        buffer = ""
+
         while True:
+
             try:
-                message = self.client.recv(1024).decode()
-                if not message:
+
+                data = self.client.recv(1024).decode()
+
+                if not data:
                     break
-                
-                self.after(0,self.display_message,message)   #after() tells Tkinter:"Run this function on the GUI's event loop."
-            except:
+
+                buffer += data
+
+                while "\n" in buffer:
+
+                    message, buffer = buffer.split("\n", 1)
+
+                    if not message:
+                        continue
+
+                    if message.startswith("USERLIST:"):
+
+                        users = message.replace("USERLIST:", "", 1).split(", ")
+
+                        self.after(0, self.update_user_list, users)
+
+                    else:
+
+                        self.after(0, self.display_message, message)
+
+            except Exception as error:
+
+                print(f"Receive error: {error}")
                 break
 
 #---------------------------------------------------------------------------------------------
