@@ -72,23 +72,16 @@ class ChatFrame(ctk.CTkFrame):
         self.chat_header.grid(row=0, column=0, sticky="ew")
         self.chat_header.grid_propagate(False)
         
-        self.chat_user = ctk.CTkLabel(self.chat_header, text="👤 Joe", font=("Arial", 20, "bold"))
+        self.chat_user = ctk.CTkLabel(self.chat_header, text="Select a chat", font=("Arial", 20, "bold"))
         self.chat_user.pack(side="left", padx=20)
         
-        self.chat_status = ctk.CTkLabel(self.chat_header, text="● Online", font=("Arial", 13))
+        self.chat_status = ctk.CTkLabel(self.chat_header, text="", font=("Arial", 13))
         self.chat_status.pack(side="right", padx=20)
         
         self.messages = ctk.CTkTextbox(self.chat_area, state="disabled")
         self.messages.grid(row=1, column=0, sticky="nsew", padx=10, pady=10)
         
-        self.messages.configure(state="normal")
-        
-        self.messages.insert("end", "Joe: Hey! 👋\n\n")
-        self.messages.insert("end", "You: Hello!\n\n")
-        self.messages.insert("end", "Joe: How are you?\n\n")
-        
-        self.messages.configure(state="disabled")
-        
+
         self.message_frame = ctk.CTkFrame(self.chat_area, height=70, corner_radius=0)
         self.message_frame.grid(row=2, column=0, sticky="ew", padx=10, pady=(0, 10))
         
@@ -110,9 +103,19 @@ class ChatFrame(ctk.CTkFrame):
             widget.destroy()
     
         for username in users:
+
+            if username == self.username:
+                continue
         
-            user_button = ctk.CTkButton(self.users_frame,text=f"●  {username}",anchor="w",height=50)
+            user_button = ctk.CTkButton(self.users_frame, text=f"●  {username}", anchor="w", height=50, command=lambda name=username: self.select_user(name))
             user_button.pack(fill="x", pady=5)
+            
+#---------------------------------------------------------------------------------------------------------
+
+    def select_user(self, username):
+
+        self.chat_user.configure(text=f"👤 {username}")
+        self.chat_status.configure(text="● Online")
 
 #---------------------------------------------------------------------------------------------------------
 
