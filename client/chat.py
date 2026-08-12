@@ -10,6 +10,7 @@ class ChatFrame(ctk.CTkFrame):
 
         self.client = None
         self.username = None
+        self.selected_user = None
 
 #-------------------------------------------------------------------------------------------------
 
@@ -113,9 +114,15 @@ class ChatFrame(ctk.CTkFrame):
 #---------------------------------------------------------------------------------------------------------
 
     def select_user(self, username):
-
+        
+        self.selected_user = username
+    
         self.chat_user.configure(text=f"👤 {username}")
         self.chat_status.configure(text="● Online")
+    
+        self.messages.configure(state="normal")
+        self.messages.delete("1.0", "end")
+        self.messages.configure(state="disabled")
 
 #---------------------------------------------------------------------------------------------------------
 
@@ -144,10 +151,14 @@ class ChatFrame(ctk.CTkFrame):
         if not message:
             return
 
+        if not self.selected_user:
+            self.display_message("Select a user first.")
+            return
+
         if self.client:
 
             try:
-                self.client.sendall(message.encode())
+                self.client.sendall(f"/msg {self.selected_user} {message}".encode())
 
             except Exception as error:
 
